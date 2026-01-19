@@ -1,0 +1,29 @@
+services:
+  mysql:
+    image: 'mysql:latest'
+    restart: always
+    environment:
+      - 'MYSQL_DATABASE=mydatabase'
+      - 'MYSQL_PASSWORD=secret'
+      - 'MYSQL_ROOT_PASSWORD=verysecret'
+      - 'MYSQL_USER=myuser'
+    ports:
+      - '3306:3306'
+    networks:
+      - spring-boot-mysql-network
+
+  api:
+    build: .
+    restart: always
+    ports:
+      - "8080:8080"
+    networks:
+      - spring-boot-mysql-network
+    depends_on:
+      - mysql
+    environment:
+      - 'MYSQL_URL=jdbc:mysql://mysql:3306/mydatabase?createDatabaseIfNotExist=true'
+  
+networks:
+  spring-boot-mysql-network:
+    driver: bridge
